@@ -1,0 +1,433 @@
+import React, { useState, useMemo } from 'react';
+import { 
+  Search, 
+  Briefcase, 
+  Code, 
+  Palette, 
+  BarChart3, 
+  Stethoscope, 
+  Cpu, 
+  Users,
+  ChevronRight,
+  X,
+  TrendingUp,
+  GraduationCap,
+  DollarSign,
+  Wrench,
+  Hammer,
+  UtensilsCrossed,
+  ShoppingBag,
+  Tag,
+  Clock,
+  Sparkles,
+  Truck,
+  Building2,
+  Headphones,
+  ShieldCheck
+} from 'lucide-react';
+
+const CAREERS_DATA = [
+  // --- 科技與數據 ---
+  {
+    id: 1,
+    title: "AI 演算法工程師",
+    category: "科技",
+    icon: <Cpu className="w-6 h-6" />,
+    description: "開發與優化機器學習模型，解決複雜的數據問題與自動化需求。",
+    salary: "NT$ 80,000 - 150,000+",
+    skills: ["Python", "PyTorch", "線性代數", "大數據處理"],
+    education: "資訊工程或數學相關碩博士",
+    outlook: "極佳，隨著 AI 技術普及需求持續增長。"
+  },
+  {
+    id: 3,
+    title: "數據科學家",
+    category: "數據",
+    icon: <BarChart3 className="w-6 h-6" />,
+    description: "從海量數據中提取洞察，協助企業進行策略決策。",
+    salary: "NT$ 70,000 - 130,000",
+    skills: ["SQL", "R/Python", "統計學", "數據視覺化"],
+    education: "統計、資訊或經管相關碩士",
+    outlook: "良好，企業數位轉型對數據人才需求大。"
+  },
+  
+  // --- 物業管理 (新 PDF: 信德物業及設施管理) ---
+  {
+    id: 12,
+    title: "助理物業主任",
+    category: "物業管理",
+    icon: <Building2 className="w-6 h-6" />,
+    description: "負責高級住宅物業管理、處理客戶投訴及日常營運。需具備良好中英文溝通能力。",
+    salary: "MOP$ 16,000 - 18,000",
+    skills: ["物業管理規範", "客戶服務", "文書處理", "投訴處理"],
+    education: "大學程度或以上，具3年以上相關經驗",
+    outlook: "穩定，高端物業市場對專業管理人才需求高。"
+  },
+  {
+    id: 13,
+    title: "客戶服務主任",
+    category: "物業管理",
+    icon: <Headphones className="w-6 h-6" />,
+    description: "於會所或辦公大樓提供優質客戶服務，處理住戶與訪客諮詢及投訴。",
+    salary: "MOP$ 14,000",
+    skills: ["中英文溝通", "應變能力", "服務禮儀"],
+    education: "中學程度或以上，1年以上經驗",
+    outlook: "服務業核心職位，升遷管道透明。"
+  },
+  {
+    id: 14,
+    title: "大廈管理員",
+    category: "物業管理",
+    icon: <ShieldCheck className="w-6 h-6" />,
+    description: "執行日常大廈管理事務，包括巡樓、保安及固定加班。需配合夜更工作。",
+    salary: "MOP$ 7,280",
+    skills: ["保安基礎知識", "巡邏記錄", "責任心"],
+    education: "初中程度或以上",
+    outlook: "基礎保障崗位，需求極為穩定。"
+  },
+
+  // --- 清潔家政 (新 PDF: 信德澳門服務 & 白洋舍) ---
+  {
+    id: 15,
+    title: "布草及制服主管",
+    category: "清潔家政",
+    icon: <Sparkles className="w-6 h-6" />,
+    description: "監察洗衣運作、確保洗滌劑與設備質量，並計劃員工日常作業流程。",
+    salary: "MOP$ 15,000",
+    skills: ["流程監察", "質量控制", "員工調度", "安全性分析"],
+    education: "高中程度或以上，具2年以上經驗",
+    outlook: "大型酒店與連鎖洗衣企業的核心管理崗。"
+  },
+  {
+    id: 16,
+    title: "清潔主管 (科文)",
+    category: "清潔家政",
+    icon: <Users className="w-6 h-6" />,
+    description: "指導清潔員於屋苑、商廈或娛樂場工作。需持輕型汽車駕照以接載員工。",
+    salary: "MOP$ 12,000 - 15,000",
+    skills: ["團隊管理", "駕駛技巧 (VAN)", "清潔標準化"],
+    education: "小學程度或以上，具2年以上管理經驗",
+    outlook: "隨著澳門商業空間擴張，管理需求持續。"
+  },
+
+  // --- 物流運輸 (新 PDF: 白洋舍) ---
+  {
+    id: 17,
+    title: "司機",
+    category: "物流運輸",
+    icon: <Truck className="w-6 h-6" />,
+    description: "負責衣物及布草的運送與搬運。需熟識澳門街道並具備良好駕駛記錄。",
+    salary: "MOP$ 17,000",
+    skills: ["澳門C型駕駛執照", "路線規劃", "貨物搬運"],
+    education: "不論學歷",
+    outlook: "具備第13個月工資福利，物流需求高。"
+  },
+
+  // --- 工程維修 (新 PDF: 信德物業/白洋舍) ---
+  {
+    id: 7,
+    title: "高級技工 (水電冷氣)",
+    category: "工程維修",
+    icon: <Wrench className="w-6 h-6" />,
+    description: "負責店內外設備安裝維修，包含水電、冷氣及冷凍系統。處理緊急故障排除。",
+    salary: "MOP$ 12,500 - 15,000",
+    skills: ["電力系統", "冷凍技術", "故障診斷"],
+    education: "初中以上，具3年以上經驗",
+    outlook: "專業技術職，受市場波動影響小。"
+  },
+  {
+    id: 18,
+    title: "維修主管 (洗衣房)",
+    category: "工程維修",
+    icon: <Hammer className="w-6 h-6" />,
+    description: "專責洗衣房機器維修與保養。確保大型洗滌設備運作順暢。",
+    salary: "MOP$ 15,000",
+    skills: ["機械保養", "洗衣設備維修", "預防性維護"],
+    education: "小學程度以上，具2年以上實際經驗",
+    outlook: "工業級設備維修人才稀缺，待遇優渥。"
+  },
+
+  // --- 餐飲與零售 (原資料) ---
+  {
+    id: 9,
+    title: "壽司師傅",
+    category: "餐飲",
+    icon: <UtensilsCrossed className="w-6 h-6" />,
+    description: "負責壽司製作與食材預備。監控食品品質與衛生標準。",
+    salary: "MOP$ 12,500 - 16,000",
+    skills: ["壽司製作", "刺身切割", "食品衛生"],
+    education: "小學或以上",
+    outlook: "餐飲業核心，職位需求穩定。"
+  },
+  {
+    id: 10,
+    title: "銷售顧問",
+    category: "零售",
+    icon: <ShoppingBag className="w-6 h-6" />,
+    description: "提供優質服務、引導顧客需求並達成銷售業績。維持店面整潔。",
+    salary: "MOP$ 10,000",
+    skills: ["溝通技巧", "商品陳列", "業績壓力處理"],
+    education: "高中或以上",
+    outlook: "零售業需求大，佣金潛力高。"
+  }
+];
+
+const CATEGORIES = ["全部", "科技", "物業管理", "清潔家政", "物流運輸", "工程維修", "餐飲", "零售"];
+
+export default function App() {
+  const [activeCategory, setActiveCategory] = useState("全部");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCareer, setSelectedCareer] = useState(null);
+
+  const filteredCareers = useMemo(() => {
+    return CAREERS_DATA.filter(career => {
+      const matchesCategory = activeCategory === "全部" || career.category === activeCategory;
+      const matchesSearch = career.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                            career.description.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchesCategory && matchesSearch;
+    });
+  }, [activeCategory, searchQuery]);
+
+  return (
+    <div className="min-h-screen bg-slate-50 font-sans text-slate-900">
+      {/* 導航欄 */}
+      <nav className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between h-16 items-center">
+            <div className="flex items-center gap-2">
+              <div className="bg-blue-600 p-2 rounded-lg">
+                <Briefcase className="text-white w-5 h-5" />
+              </div>
+              <span className="text-xl font-bold tracking-tight text-slate-800">職涯地圖 <span className="text-blue-600">Explore</span></span>
+            </div>
+            <div className="hidden md:flex items-center gap-8 text-sm font-bold text-slate-600">
+              <a href="#" className="hover:text-blue-600 transition-colors">職位探索</a>
+              <a href="#" className="hover:text-blue-600 transition-colors">信德/白洋舍招聘專區</a>
+              <button className="bg-blue-600 text-white px-5 py-2.5 rounded-xl hover:bg-blue-700 transition-all shadow-md">
+                登入帳號
+              </button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      {/* Hero Section */}
+      <header className="bg-white pt-16 pb-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 mb-6 text-xs font-bold text-blue-700 bg-blue-50 rounded-full border border-blue-100 uppercase tracking-widest">
+            <Sparkles size={14} className="animate-pulse" /> 2026年3月最新委託招聘已更新
+          </div>
+          <h1 className="text-4xl md:text-5xl font-black text-slate-900 mb-6 leading-tight">
+            與 <span className="text-blue-600">信德集團</span> 等優質企業連結
+          </h1>
+          <p className="text-lg text-slate-500 max-w-2xl mx-auto mb-10 leading-relaxed">
+            匯集澳門街坊總會最新委託職位。從專業物業管理、工程維修到物流運輸，為您開啟多元職場之路。
+          </p>
+          
+          <div className="max-w-xl mx-auto relative group">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors" />
+            <input 
+              type="text"
+              placeholder="搜尋職位：物業主任、司機、主管、技工..."
+              className="w-full pl-12 pr-4 py-4 bg-white border border-slate-200 rounded-2xl shadow-xl shadow-blue-900/5 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+        </div>
+      </header>
+
+      {/* 類別篩選 */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-10">
+        <div className="flex flex-wrap justify-center gap-2 p-3 bg-white/60 backdrop-blur-sm rounded-3xl border border-white shadow-2xl">
+          {CATEGORIES.map(cat => (
+            <button
+              key={cat}
+              onClick={() => setActiveCategory(cat)}
+              className={`px-6 py-2.5 rounded-2xl text-sm font-bold transition-all ${
+                activeCategory === cat 
+                ? "bg-blue-600 text-white shadow-lg shadow-blue-200" 
+                : "text-slate-600 bg-white hover:bg-slate-50 border border-slate-100"
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* 職業列表 */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          {filteredCareers.length > 0 ? (
+            filteredCareers.map(career => (
+              <div 
+                key={career.id}
+                className="group bg-white p-8 rounded-[32px] border border-slate-100 shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all cursor-pointer flex flex-col h-full"
+                onClick={() => setSelectedCareer(career)}
+              >
+                <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600 mb-8 group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300">
+                  {career.icon}
+                </div>
+                <div className="mb-4">
+                  <span className="text-[10px] font-black text-blue-700 uppercase tracking-widest bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-100">
+                    {career.category}
+                  </span>
+                </div>
+                <h3 className="text-2xl font-black text-slate-800 mb-4 group-hover:text-blue-600 transition-colors">{career.title}</h3>
+                <p className="text-slate-500 text-sm leading-relaxed mb-8 line-clamp-3">
+                  {career.description}
+                </p>
+                <div className="mt-auto pt-6 border-t border-slate-50 flex items-center justify-between">
+                  <span className="text-slate-900 font-bold">{career.salary.split(' ')[0]} <span className="text-blue-600">{career.salary.split(' ')[1]}</span></span>
+                  <div className="text-blue-600 font-black text-xs uppercase tracking-tighter flex items-center gap-1">
+                    詳細資訊 <ChevronRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="col-span-full py-20 text-center">
+              <div className="text-slate-200 mb-4 flex justify-center">
+                <Search size={64} />
+              </div>
+              <h3 className="text-2xl font-bold text-slate-400">找不到符合條件的職位</h3>
+              <p className="text-slate-400 mt-2">請嘗試搜尋「維修」、「主管」或更換類別。</p>
+            </div>
+          )}
+        </div>
+      </main>
+
+      {/* 底部 */}
+      <footer className="bg-slate-900 text-slate-400 py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+            <div className="md:col-span-2">
+              <div className="flex items-center gap-2 mb-8">
+                <Briefcase className="text-blue-500 w-8 h-8" />
+                <span className="text-2xl font-black text-white tracking-tighter">職涯地圖 <span className="text-blue-500">PRO</span></span>
+              </div>
+              <p className="text-base leading-relaxed max-w-md">
+                本平台與「澳門街坊總會職業介紹服務」長期合作，專為澳門市民及求職者提供最準確、及時的企業委託招聘資訊。所有資料均經過核實，保障求職權益。
+              </p>
+            </div>
+            <div>
+              <h4 className="text-white font-bold mb-8">合作品牌</h4>
+              <ul className="space-y-4 text-sm">
+                <li><a href="#" className="hover:text-blue-400 transition-colors">信德澳門服務有限公司</a></li>
+                <li><a href="#" className="hover:text-blue-400 transition-colors">白洋舍 (澳門)</a></li>
+                <li><a href="#" className="hover:text-blue-400 transition-colors">新八佰伴</a></li>
+                <li><a href="#" className="hover:text-blue-400 transition-colors">信德物業及設施管理</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="text-white font-bold mb-8">聯絡資訊</h4>
+              <p className="text-sm leading-relaxed">
+                地址：祐漢街市綜合體三樓<br/>
+                電話：2848-3261<br/>
+                傳真：2848-2768
+              </p>
+            </div>
+          </div>
+          <div className="pt-8 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-medium">
+            <p>© 2026 CareerMap Macau. 與街坊總會聯合營運。</p>
+            <div className="flex gap-8">
+              <a href="#" className="hover:text-white transition-colors">隱私政策</a>
+              <a href="#" className="hover:text-white transition-colors">服務條款</a>
+              <a href="#" className="hover:text-white transition-colors">企業委託登記</a>
+            </div>
+          </div>
+        </div>
+      </footer>
+
+      {/* 詳情 Modal */}
+      {selectedCareer && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-slate-900/80 backdrop-blur-md" onClick={() => setSelectedCareer(null)}></div>
+          <div className="relative bg-white w-full max-w-2xl rounded-[40px] shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-300">
+            <button 
+              className="absolute top-8 right-8 p-3 hover:bg-slate-100 rounded-2xl transition-all text-slate-400 hover:text-slate-900 z-10"
+              onClick={() => setSelectedCareer(null)}
+            >
+              <X size={24} />
+            </button>
+            
+            <div className="p-10 md:p-14 overflow-y-auto max-h-[85vh]">
+              <div className="flex items-center gap-6 mb-10">
+                <div className="w-20 h-20 bg-blue-600 rounded-[28px] flex items-center justify-center text-white shadow-2xl shadow-blue-200">
+                  {React.cloneElement(career.icon, { size: 32 })}
+                </div>
+                <div>
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-blue-600 font-black text-xs uppercase tracking-widest">{career.category}</span>
+                    <span className="text-slate-200">•</span>
+                    <span className="text-slate-400 text-xs font-bold flex items-center gap-1"><Clock size={12}/> 更新於 2026.03.09</span>
+                  </div>
+                  <h2 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight">{career.title}</h2>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+                <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100">
+                  <div className="flex items-center gap-3 text-slate-900 font-black mb-2">
+                    <div className="p-1.5 bg-blue-100 rounded-lg text-blue-600"><DollarSign size={18} /></div> 薪酬福利
+                  </div>
+                  <p className="text-slate-600 font-bold text-lg">{career.salary}</p>
+                </div>
+                <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100">
+                  <div className="flex items-center gap-3 text-slate-900 font-black mb-2">
+                    <div className="p-1.5 bg-blue-100 rounded-lg text-blue-600"><GraduationCap size={18} /></div> 應徵條件
+                  </div>
+                  <p className="text-slate-600 font-bold">{career.education}</p>
+                </div>
+              </div>
+
+              <div className="space-y-12">
+                <section>
+                  <h4 className="text-xl font-black text-slate-900 mb-5 flex items-center gap-3">
+                    <span className="w-1.5 h-6 bg-blue-600 rounded-full"></span> 職務職責
+                  </h4>
+                  <p className="text-slate-500 leading-relaxed pl-4 border-l border-slate-100 font-medium">{career.description}</p>
+                </section>
+
+                <section>
+                  <h4 className="text-xl font-black text-slate-900 mb-5 flex items-center gap-3">
+                    <span className="w-1.5 h-6 bg-blue-600 rounded-full"></span> 核心技能
+                  </h4>
+                  <div className="flex flex-wrap gap-3 pl-4">
+                    {career.skills.map(skill => (
+                      <span key={skill} className="bg-white text-slate-600 px-5 py-2.5 rounded-2xl text-sm font-bold border border-slate-200 shadow-sm hover:border-blue-300 transition-colors">
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </section>
+
+                <section>
+                  <h4 className="text-xl font-black text-slate-900 mb-5 flex items-center gap-3">
+                    <span className="w-1.5 h-6 bg-blue-600 rounded-full"></span> 職位前景及加分項
+                  </h4>
+                  <div className="bg-blue-600/5 p-6 rounded-3xl border border-blue-100/50 text-slate-600 font-medium leading-relaxed">
+                    {career.outlook}
+                  </div>
+                </section>
+              </div>
+
+              <div className="mt-16 pt-8 border-t border-slate-100 flex flex-col sm:flex-row gap-4">
+                <button className="flex-[2] bg-blue-600 text-white font-black py-5 rounded-[24px] hover:bg-blue-700 transition-all shadow-xl shadow-blue-200 active:scale-95 text-lg">
+                  立即透過街總應徵
+                </button>
+                <button className="flex-1 px-8 py-5 border-2 border-slate-200 text-slate-600 font-black rounded-[24px] hover:bg-slate-50 transition-colors text-lg">
+                  收藏
+                </button>
+              </div>
+              <p className="text-center text-slate-400 text-[10px] mt-6 font-bold uppercase tracking-widest">
+                Job ID: STM-{career.id}-2026
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
